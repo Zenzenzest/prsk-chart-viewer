@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+*.log
+.DS_Store
+
+# Emscripten build intermediates
+*.o
+*.a
+*.wasm.map
+.cache/

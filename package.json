@@ -1,0 +1,14 @@
+{
+  "name": "prsk-chart-viewer",
+  "version": "1.0.0",
+  "description": "Project SEKAI chart previewer — MikuMikuWorld engine ported to WebAssembly, rendered with WebGL2.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  }
+}
