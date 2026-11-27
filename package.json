@@ -5,7 +5,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build:wasm": "node scripts/build-wasm.mjs"
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "test": "node --experimental-strip-types --test tests/chart-viewer/*.test.mts"
   },
   "peerDependencies": {
     "react": "^19.1.0",

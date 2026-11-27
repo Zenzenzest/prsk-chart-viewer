@@ -5,6 +5,7 @@ import { MmwSounds } from "../../lib/mmwSounds";
 import { formatTime } from "../../utils/chartUtils";
 import ChartCombo from "./ChartCombo";
 import { generateJacketBackground } from "../../lib/mmwBackground";
+import { chartTimeAt, sfxTimeAt } from "./playbackTime";
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
@@ -263,15 +264,19 @@ export default function MmwCanvas({
       configRef.current.AUDIO.ENABLE_SFX,
     );
     const start = configRef.current.PLAYBACK.SKIP_FILLER ? fillerSec : 0;
+    const playback = configRef.current.PLAYBACK;
     soundsRef.current?.seek(
-      start - fillerSec + configRef.current.PLAYBACK.AUDIO_OFFSET_SEC,
+      sfxTimeAt(
+        start,
+        fillerSec,
+        playback.AUDIO_OFFSET_SEC,
+        playback.SFX_OFFSET_SEC,
+      ),
     );
     setLoadError(null);
     pauseTimeRef.current = start;
     setEngineTime(start);
-    player.render(
-      start - fillerSec + configRef.current.PLAYBACK.AUDIO_OFFSET_SEC,
-    );
+    player.render(chartTimeAt(start, fillerSec, playback.AUDIO_OFFSET_SEC));
   }, [chartText, ready, fillerSec]);
 
   // Push config changes to the engine.
@@ -453,8 +458,14 @@ export default function MmwCanvas({
           : pauseTimeRef.current;
       pauseTimeRef.current = start;
       startSource(start);
+      const playback = configRef.current.PLAYBACK;
       soundsRef.current?.seek(
-        start - fillerSec + configRef.current.PLAYBACK.AUDIO_OFFSET_SEC,
+        sfxTimeAt(
+          start,
+          fillerSec,
+          playback.AUDIO_OFFSET_SEC,
+          playback.SFX_OFFSET_SEC,
+        ),
       );
     } else if (wasPlaying) {
       const ctx = audioCtxRef.current;
@@ -481,8 +492,14 @@ export default function MmwCanvas({
     setEngineTime(start);
     comboCursorRef.current = 0;
     invalidateRef.current = true;
+    const playback = configRef.current.PLAYBACK;
     soundsRef.current?.seek(
-      start - fillerSec + configRef.current.PLAYBACK.AUDIO_OFFSET_SEC,
+      sfxTimeAt(
+        start,
+        fillerSec,
+        playback.AUDIO_OFFSET_SEC,
+        playback.SFX_OFFSET_SEC,
+      ),
     );
     if (isPlayingRef.current) startSource(start);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -514,8 +531,14 @@ export default function MmwCanvas({
     }
     comboCursorRef.current = 0;
     invalidateRef.current = true;
+    const playback = configRef.current.PLAYBACK;
     soundsRef.current?.seek(
-      time - fillerSec + configRef.current.PLAYBACK.AUDIO_OFFSET_SEC,
+      sfxTimeAt(
+        time,
+        fillerSec,
+        playback.AUDIO_OFFSET_SEC,
+        playback.SFX_OFFSET_SEC,
+      ),
     );
     if (isPlaying) startSource(time);
   };
@@ -530,8 +553,12 @@ export default function MmwCanvas({
       if (player) {
         const playing = isPlayingRef.current;
         const time = currentTime();
-        const chartTime =
-          time - fillerSec + configRef.current.PLAYBACK.AUDIO_OFFSET_SEC;
+        const playback = configRef.current.PLAYBACK;
+        const chartTime = chartTimeAt(
+          time,
+          fillerSec,
+          playback.AUDIO_OFFSET_SEC,
+        );
 
         // The scene is a pure function of chartTime, so a frozen timeline with
         // no pending invalidation re-produces the frame already on screen.
@@ -578,8 +605,13 @@ export default function MmwCanvas({
 
         if (playing) {
           soundsRef.current?.update(
-            chartTime,
-            configRef.current.PLAYBACK.PLAYBACK_SPEED,
+            sfxTimeAt(
+              time,
+              fillerSec,
+              playback.AUDIO_OFFSET_SEC,
+              playback.SFX_OFFSET_SEC,
+            ),
+            playback.PLAYBACK_SPEED,
           );
         }
 
