@@ -2,6 +2,7 @@
 #include "IO.h"
 #include "File.h"
 #include <algorithm>
+#include <cstdlib>
 #include <map>
 
 using namespace IO;
@@ -176,21 +177,23 @@ namespace MikuMikuWorld
 			std::vector<std::string> speedChanges = split(lineData, ",");
 			for (const auto& change : speedChanges)
 			{
-				int measure = 0;
-				int tick = 0;
-				float speed = 1.0f;
+				// Entries are "measure'tick:speed". Exporters emit a trailing
+				// separator ("0'0:1.000, "), and a malformed entry must not be
+				// read as a speed of 0: a 0 hi-speed freezes every note at the
+				// judgement line.
+				size_t quotePos = change.find_first_of('\'');
+				size_t colonPos = change.find_first_of(':');
+				if (quotePos == std::string::npos || colonPos == std::string::npos || colonPos < quotePos)
+					continue;
 
-				size_t i1 = 0, i2 = 0;
+				std::string speedValue = trim(change.substr(colonPos + 1));
+				char* speedEnd = nullptr;
+				float speed = std::strtof(speedValue.c_str(), &speedEnd);
+				if (speedEnd == speedValue.c_str())
+					continue;
 
-				i2 = change.find_first_of("'", i1);
-				measure = atoi(change.substr(i1, i2 - i1).c_str());
-
-				i1 = ++i2;
-				i2 = change.find_first_of(":", i2);
-				tick = atoi(change.substr(i1, i2 - i1).c_str());
-
-				i1 = ++i2;
-				speed = atof(change.substr(i1).c_str());
+				int measure = atoi(trim(change.substr(0, quotePos)).c_str());
+				int tick = atoi(trim(change.substr(quotePos + 1, colonPos - quotePos - 1)).c_str());
 
 				int measureTicks = getTicks(measure, 0, 1);
 				hiSpeeds.push_back({ measureTicks + tick, speed });
